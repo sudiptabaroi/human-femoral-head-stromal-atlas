@@ -17,7 +17,7 @@ How consistent are mesenchymal (stromal, osteoprogenitor, osteoblast-lineage) ce
 
 | Dataset | Study | What it contains | Role here |
 |---|---|---|---|
-| **GSE253355** | Bandyopadhyay et al., *Cell* 2024 | Human femoral head bone marrow; enriched non-hematopoietic cells with annotated stromal subtypes | Annotated stromal reference |
+| **GSE253355** | Bandyopadhyay et al., *Cell* 2024 | Human femoral head bone marrow; enriched non-hematopoietic cells, 12 donors | Main atlas |
 | **GSE169396** | Qiu et al., *Aging* 2021 | Human femoral head tissue cells from 4 donors | Small external comparison from an independent lab and protocol |
 
 Only **mesenchymal lineage cells** are kept: **19,407 cells** after QC, doublet removal and removal of low-quality clusters (19,073 GSE253355 · 334 GSE169396).
@@ -33,7 +33,7 @@ All data are public and de-identified; original studies are credited in [Referen
 3. **Doublet detection**: scDblFinder per sample on all cell types, before subsetting; confirmed two marker-suspected doublet clusters (~80% doublets each) ✅
 4. **Integration benchmark**: Harmony vs Seurat RPCA vs CCA (CPU), plus **scVI on GPU** (Google Colab), all using the same 13-batch design. Scored with batch-mixing and biology-conservation metrics (LISI, silhouette)
 5. **Clustering resolution choice**: clustree and cluster stability across resolutions, with a documented rationale for the final resolution
-6. **Reference-based annotation**: transfer Bandyopadhyay stromal labels onto Qiu cells; check agreement against marker genes
+6. **Annotation**: marker-based cell-type labels, checked against the original authors' stromal labels where these are available
 7. **Stromal fate programs**: UCell module scores for osteogenic vs adipogenic programs; Slingshot trajectory along pre-osteoblast → transitional → mature osteoblast
 8. **Donor-level variation**: pseudobulk across the 12 GSE253355 donors (if donor age / sex metadata allow)
 9. **Interactive app**: R Shiny explorer for gene lookup, UMAPs, dot and violin plots
@@ -56,9 +56,9 @@ All data are public and de-identified; original studies are credited in [Referen
 ├── results/
 │   ├── figures/
 │   └── tables/
-├── app/             # R Shiny explorer
-├── env/             # renv lockfile / Python requirements
-└── docs/            # methods notes, Claude Code workflow log
+├── app/             # R Shiny explorer (planned)
+├── env/             # environment files (planned)
+└── docs/            # analysis decisions log
 ```
 
 ---
@@ -72,27 +72,30 @@ cd human-femoral-head-stromal-atlas
 Rscript scripts/01_doublets_cleanup.R
 ```
 
-- R steps run on a standard desktop (8 GB RAM, CPU only).
+- R steps are written for a standard desktop (developed on 8 GB RAM, CPU only).
 - The scVI step runs in `notebooks/` on Google Colab (free GPU tier).
+- `01_doublets_cleanup.R` starts from intermediate objects built from the GEO downloads; a script that rebuilds these from the raw GEO files will be added.
 
 ---
 
 ## AI-assisted workflow
 
-Parts of this analysis were run with **Claude Code** as an agentic assistant. Prompts, project instructions (CLAUDE.md) and run logs are in `docs/`. Every agent-generated result was checked against a manual analysis, and discrepancies are documented.
+AI assistance (Claude) was used to draft code and documentation. All analysis was run, inspected and interpreted by the author, and every analysis decision is recorded with its evidence in `docs/analysis_decisions.md`.
 
 ---
 
 ## Tools
 
-R (Seurat v5, Harmony, scDblFinder, DESeq2, UCell, Slingshot, clustree, Shiny) · Python (scanpy, scvi-tools) · Google Colab · Git · Claude Code
+**Used so far:** R (Seurat v5, scDblFinder) · Python (scanpy, scvi-tools) · Google Colab (GPU) · Git
+
+**Planned:** Harmony, UCell, lisi, clustree, Slingshot, DESeq2, Shiny
 
 ---
 
 ## References
 
 - Bandyopadhyay S, et al. Mapping the cellular biogeography of human bone marrow niches using single-cell transcriptomics and proteomic imaging. *Cell*, 2024. doi:10.1016/j.cell.2024.04.013. GEO: GSE253355
-- Qiu X, et al. *(verify author initials)* Single-cell RNA sequencing of human femoral head in vivo. *Aging (Albany NY)*, 2021. doi:10.18632/aging.203124. GEO: GSE169396
+- Qiu X, et al. Single-cell RNA sequencing of human femoral head in vivo. *Aging (Albany NY)*, 2021. doi:10.18632/aging.203124. GEO: GSE169396
 
 ---
 

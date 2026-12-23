@@ -86,7 +86,7 @@ for (f in files) {
   sce <- scDblFinder(sce, BPPARAM = SerialParam())
   res <- data.frame(cell      = colnames(sce),
                     sample    = sub("\\.GSE[0-9]+$", "", tag),
-                    dataset   = sub("^.*\\.", "", tag),
+                    dataset   = ifelse(grepl("^S[0-9]", tag), "GSE169396", "GSE253355"),
                     dbl_score = sce$scDblFinder.score,
                     dbl_class = sce$scDblFinder.class)
   write.csv(res, out_csv, row.names = FALSE)
@@ -113,7 +113,7 @@ lean$dbl_class <- dbl$dbl_class[idx]
 lean$dbl_score <- dbl$dbl_score[idx]
 print(table(lean$dbl_class, useNA = "ifany"))
 
-# ---- 4. Bring in scVI clusters from Colab -------------------
+# ---- 4. Bring in scVI clusters from Colab (EXPLORATORY run, all 23,798 cells) ----
 # Download scvi_clusters.csv from Drive (stromal_atlas/scvi_output/) into WORK first.
 scvi <- read.csv(file.path(WORK, "scvi_clusters.csv"), row.names = 1)
 lean$leiden_scvi <- as.character(scvi[colnames(lean), "leiden_scvi"])
