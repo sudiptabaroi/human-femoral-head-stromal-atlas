@@ -1,0 +1,17 @@
+"cluster","n_cells","best_match","best_z","second_match","second_z"
+"5 (Stromal/Osteo-CAR)",1355,"Adipo_MSC",0.23,"THY1_MSC",-0.21
+"7 (Stromal/Osteo-CAR)",935,"Adipo_MSC",0.45,"THY1_MSC",0.2
+"4 (Stromal/Osteo-CAR)",1595,"APOD_MSC",1.42,"Adipo_MSC",0.41
+"13 (Stromal/Osteo-CAR)",135,"Adipo_MSC",1.68,"APOD_MSC",0.41
+"6 (Adipo-CAR)",1275,"THY1_MSC",1.3,"Adipo_MSC",0.97
+"1 (Adipo-CAR)",2786,"Adipo_MSC",1.71,"THY1_MSC",-0.02
+"2 (Adipo-CAR)",2550,"THY1_MSC",2.48,"Adipo_MSC",0.88
+"0 (Pre-osteoblast)",3668,"Osteo_MSC",1.53,"Osteoblast",0.66
+"9 (Pre-osteoblast)",631,"Osteo_MSC",1.54,"Osteoblast",0.28
+"3 (Osteoblast)",2525,"Osteoblast",2.22,"Osteo_MSC",1.9
+"15 (Osteoblast/Early Osteocyte)",106,"Osteoblast",2.6,"Osteo_MSC",1.26
+"12 (Fibroblast/Articular Chondrocyte)",158,"Fibro_MSC",1.92,"APOD_MSC",-0.23
+"8 (Fibroblast/Articular Chondrocyte)",781,"Fibro_MSC",1.35,"THY1_MSC",0.9
+"11 (Fibroblast/Articular Chondrocyte)",383,"Fibro_MSC",1.72,"APOD_MSC",0.17
+"10 (Fibroblast)",393,"APOD_MSC",2.46,"Fibro_MSC",1.11
+"14 (Smooth muscle cell)",131,"VSMC",3.64,"THY1_MSC",1.32

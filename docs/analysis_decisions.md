@@ -212,8 +212,27 @@ A full list of removed cells and reasons is saved alongside the analysis.
 
 ---
 
+## 14. Comparison with the published mesenchymal subsets
+
+**Purpose:** a check of how this project's scVI clusters (resolution 1.0) correspond to the mesenchymal subsets described by Bandyopadhyay et al. (*Cell* 2024; PMID 38714197): Adipo-MSC, THY1+ MSC, Osteo-MSC, Osteoblast, APOD+ MSC, Fibro-MSC and VSMC. **No cells were relabelled.**
+
+**Method:** a dot plot of the paper's marker genes (its Figure 2B and S3B), and UCell scores for each subset's defining genes, averaged per cluster and compared after scaling within each subset. Raw scores are not compared between gene sets, because broadly expressed sets score high in every cluster.
+
+**What corresponds** (from the scaled scores and the dot plot):
+- **Adipo-CAR** clusters match **Adipo-MSC** (LPL, PPARG, CXCL12, LEPR); one Adipo-CAR cluster matches **THY1+ MSC** (THY1, LBP), reproducing the published THY1+ subset in an independent analysis.
+- **Pre-osteoblast** clusters match **Osteo-MSC** (RUNX2, NCAM1); **Osteoblast** and **Osteoblast/Early Osteocyte** match **Osteoblast** (SP7, IBSP, BGLAP, SPP1).
+- **Smooth muscle cell** matches **VSMC** (ACTA2, MYH11).
+- The **Fibroblast/Articular Chondrocyte** clusters carry the **Fibro-MSC** signature (PDPN, HAS1, DPT, NT5E, CSPG4) as well as PRG4 / COMP, which the paper's marker panel does not include. Whether PRG4 / COMP reflect cells from near the joint surface, or are also expressed by Fibro-MSC, is not determined here.
+- **APOD+ MSC genes:** GSN and DCN are detected in every cluster; only **APOD** is strongly expressed, and only in two clusters: the **Fibroblast** cluster (mostly donor H23; also CD34 and DPT) and one **Stromal/Osteo-CAR** cluster. The contrast in the APOD+ score therefore comes mainly from APOD itself, so the score is read as "APOD-high", not as evidence for a distinct APOD+ subset.
+- Two Stromal/Osteo-CAR clusters match no published subset clearly (best scaled score below 0.5 SD), consistent with that label having been assigned by exclusion.
+
+**Interpretation of APOD / GSN / DCN (author's note):** together these genes may mark a cell **state** involving cytoskeletal rearrangement, downstream of stable progenitor CAR cells, rather than a distinct progenitor type, unless progenitors also express them. A high score for this gene set is therefore not taken as identifying a cell type.
+
+**Agreement with the paper's sample-level findings:** the paper's per-donor subset frequencies (its Figure S3C) show the same donor pattern as this project's lineage composition (osteolineage-rich H21, H23, H24; CAR-dominated H36, H41). The paper also removed a low-RNA MSC group on QC grounds, as this project did independently.
+
+---
+
 ## Pending
 
 - Marker genes for each method's clusters at resolution 1.0, including the THY1-high vs ADIPOQ / LPL-high Adipo-CAR split.
-- Comparison of these labels with the original authors' stromal labels, if available.
 - Osteolineage trajectory (pre-osteoblast → osteoblast).
