@@ -9,11 +9,12 @@
 #           models raw counts of its own variable genes (its standard input).
 #           Each method is scored for
 #             - batch mixing        (iLISI: higher = better mixed)
-#             - biology conservation (cLISI: closer to 1 = better;
-#                                     silhouette by lineage: higher = better)
+#             - biology conservation (cLISI: closer to 1 = better)
+#             - silhouette by lineage, with subsampling uncertainty (table only;
+#               near 0 is expected for a continuum of cell states)
 # Input   : seu_mesenchymal_clean.rds   (from 01_doublets_cleanup.R)
 #           scvi_latent.csv             (from the scVI notebook, clean run)
-# Output  : results/figures/02_*.png, results/tables/02_*.csv
+# Output  : results/tables/02_*.csv (final figures: 02c_benchmark_figures.R)
 #           seu_mesenchymal_integrated.rds (working folder, not committed)
 # Memory  : written for an 8 GB desktop; ~19,400 cells
 # ============================================================
@@ -81,14 +82,16 @@ methods <- c(Unintegrated = "pca", Harmony = "harmony_new",
 # ---- 4. Lineage labels, independent of any integration -------
 # Labels come from marker-gene scores on the expression data itself,
 # so no method is judged against labels it produced.
+# Categories follow the author's cell-type annotation (docs/analysis_decisions.md,
+# section 11), at lineage level; the scores are computed from expression only.
 lineage_sets <- list(
-  CAR             = c("LEPR", "CXCL12", "PDGFRA", "THY1"),
+  StromalCAR      = c("LEPR", "CXCL12", "PDGFRA"),
   AdipoCAR        = c("ADIPOQ", "LPL", "LEPR", "CXCL12"),
   PreOsteoblast   = c("LIMCH1", "ANGPT4", "ITGA8", "ITGA9", "WIF1", "NPNT", "RUNX2", "DLX5"),
   Osteoblast      = c("SP7", "IBSP", "SPP1", "BGLAP", "IRX5", "BAMBI", "PTPRZ1",
                       "BMP3", "MMP16", "RAMP1"),
-  FibroSurface    = c("PRG4", "CLEC3B", "COMP"),
-  Perivascular    = c("ACTA2", "THY1")
+  FibroArticular  = c("PRG4", "CLEC3B", "COMP"),
+  SmoothMuscleCell = c("ACTA2", "TAGLN", "MYH11", "CNN1")
 )
 lineage_sets <- lapply(lineage_sets, function(g) intersect(g, rownames(seu)))
 seu <- AddModuleScore_UCell(seu, features = lineage_sets, name = "_UCell")
@@ -145,28 +148,31 @@ bench <- do.call(rbind, lapply(names(methods), score_method))
 print(bench, digits = 3)
 write.csv(bench, file.path(TAB, "02_integration_benchmark.csv"), row.names = FALSE)
 
-# ---- 7. Figures ---------------------------------------------
-umap_panel <- function(m, by) {
-  DimPlot(seu, reduction = paste0("umap_", m), group.by = by,
-          raster = TRUE, pt.size = 1) + ggtitle(m) + NoAxes() +
-    theme(plot.title = element_text(size = 11))
-}
+# ---- 7. Supporting tables ------------------------------------
+# All figures for this step are drawn by 02c_benchmark_figures.R.
 
-p_batch <- wrap_plots(lapply(names(methods), umap_panel, by = "batch"), ncol = 5) +
-  plot_layout(guides = "collect")
-p_lin   <- wrap_plots(lapply(names(methods), umap_panel, by = "lineage"), ncol = 5) +
-  plot_layout(guides = "collect")
-ggsave(file.path(FIG, "02_umap_by_batch.png"),   p_batch, width = 20, height = 4.5, dpi = 200)
-ggsave(file.path(FIG, "02_umap_by_lineage.png"), p_lin,   width = 20, height = 4.5, dpi = 200)
+# Silhouette by lineage, with uncertainty from 10 random 2,000-cell subsamples.
+# Reported as a table only: values near 0 are expected for a continuum of states.
+sil_boot <- do.call(rbind, lapply(names(methods), function(m) {
+  emb <- Embeddings(seu, methods[[m]])[, 1:30]
+  vals <- sapply(1:10, function(i) {
+    set.seed(i)
+    idx <- sample(which(labelled), 2000)
+    mean(silhouette(as.integer(factor(seu$lineage[idx])), dist(emb[idx, ]))[, 3])
+  })
+  data.frame(method = m, sil_mean = mean(vals), sil_sd = sd(vals))
+}))
+print(sil_boot, digits = 3)
+write.csv(sil_boot, file.path(TAB, "02_silhouette_bootstrap.csv"), row.names = FALSE)
 
-p_bench <- ggplot(bench, aes(x = iLISI_batch, y = sil_lineage, label = method)) +
-  geom_point(size = 3) + geom_text(vjust = -0.9, size = 3.5) +
-  labs(x = "Batch mixing (median iLISI, higher = better)",
-       y = "Lineage separation (silhouette, higher = better)",
-       title = "Integration trade-off: mixing vs biology") +
-  theme_classic()
-ggsave(file.path(FIG, "02_benchmark_tradeoff.png"), p_bench, width = 6, height = 5, dpi = 200)
+# Lineage composition per batch (donor composition vs batch effect)
+comp <- round(prop.table(table(seu$batch, seu$lineage), 1), 3)
+print(comp)
+write.csv(as.data.frame.matrix(comp), file.path(TAB, "02_lineage_by_batch.csv"))
 
 # ---- 8. Save -------------------------------------------------
+# Lineage labels, reused by 02b so every method is scored on the same yardstick
+write.csv(data.frame(cell = colnames(seu), lineage = seu$lineage),
+          file.path(WORK, "lineage_labels.csv"), row.names = FALSE)
 saveRDS(seu, file.path(WORK, "seu_mesenchymal_integrated.rds"))
 sessionInfo()

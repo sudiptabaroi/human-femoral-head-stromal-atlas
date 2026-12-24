@@ -138,21 +138,58 @@ A full list of removed cells and reasons is saved alongside the analysis.
 | 0, 1, 4 | Adipo-CAR | High LEPR, CXCL12 with ADIPOQ / LPL |
 | 2, 3, 5 | Stromal / Osteo-CAR | CAR markers without the strong ADIPOQ / LPL profile; see note below |
 | 6, 8 | Pre-osteoblast | LIMCH1, ANGPT4, ITGA8, ITGA9, WIF1, NPNT, RUNX2, DLX5 |
-| 9, 10 | Osteoblast | SP7, COL1A1, IBSP, SPP1, BGLAP, IRX5, BAMBI, PTPRZ1, MMP16, RAMP1 |
+| 9 | Osteoblast | SP7, COL1A1, IBSP, SPP1, BGLAP, IRX5, BAMBI, MMP16, RAMP1 |
+| 10 | Osteoblast/Early Osteocyte | Osteoblast markers plus DMP1, strong PTPRZ1 and trace SOST |
 | 7 | Fibroblast / articular chondrocyte | PRG4, CLEC3B, COMP |
 | 12 | Fibroblast | PDGFRA high, LEPR / CXCL12 low |
 | 11 | Smooth muscle | ACTA2 high |
 
 - **Clusters 2, 3, 5:** their top marker genes did not separate them clearly from other CAR clusters. The Osteo-CAR label is assigned **by exclusion** (they lack the strong ADIPOQ / LPL profile of clusters 0, 1, 4) rather than by positive markers, and is provisional. Cluster 5 shows modest RUNX2 expression, consistent with osteo-priming.
-- **No osteocytes:** SOST is not detected and DMP1 only at trace levels, as expected for cells released by enzymatic digestion.
+- **Early osteocyte features, no mature osteocytes:** cluster 10 shows DMP1, strong PTPRZ1 and trace SOST, so it is labelled Osteoblast/Early Osteocyte. Mature osteocytes are not captured, as expected for cells released by enzymatic digestion. In labels, "/" means the cluster carries features of both states.
 - **Donor-dominated clusters remain:** cluster 7 is mostly from donor H21 and cluster 12 mostly from donor H23 (see `cluster_by_batch.csv`). Both have distinct marker profiles, but with one donor dominating, a donor-specific or technical contribution cannot be excluded.
 - **These labels are not used to score the integration benchmark.** They were derived from scVI clusters, so using them as the yardstick would favour scVI. The benchmark uses lineage labels from marker-gene scores on the expression data, which are independent of any integration method.
 
 ---
 
+## 12. Integration benchmark
+
+**Design**
+- Six versions of the cell coordinates, all on the same 19,407 cells and 13 batches: unintegrated PCA (baseline), Harmony, Seurat RPCA, Seurat CCA (all on LogNormalize), scVI (raw counts, its standard input), and SCT + Harmony.
+- LogNormalize was used for the main Seurat runs to fit an 8 GB desktop. SCT + Harmony was added to check whether normalization changes the conclusion; SCTransform peaked near 6.7 GB and was run in a separate fresh session.
+- **Scoring yardstick:** lineage labels from UCell marker-gene scores on the expression data (Stromal/CAR, Adipo-CAR, Pre-osteoblast, Osteoblast/Early Osteocyte, Fibroblast/Articular Chondrocyte, Smooth muscle cell), independent of any integration method. The Osteoblast/Early Osteocyte lineage is scored with osteoblast markers (e.g. SP7, BGLAP, IBSP) that remain expressed in early osteocytes; it covers late-stage osteoblasts and possibly early osteocytes. Cells whose top two lineage scores differed by < 0.02 were labelled "Ambiguous (no clear lineage)" and excluded from lineage scoring. These labels are a yardstick, not the cell-type annotation in section 11.
+- **Metrics:** median iLISI (batch mixing), median cLISI (lineage mixing; 1 = lineages fully separate), and lineage silhouette averaged over 10 random 2,000-cell subsamples.
+
+**Results**
+
+| Method | iLISI (batch) | cLISI (lineage) |
+|---|---|---|
+| Unintegrated | 2.22 | 1.35 |
+| Harmony | 4.17 | 1.38 |
+| RPCA | 4.42 | 1.38 |
+| CCA | 4.33 | 1.38 |
+| scVI | 3.70 | 1.45 |
+| SCT + Harmony | 4.11 | 1.43 |
+
+- Every method roughly doubled batch mixing compared with no integration, while lineage mixing stayed close to the baseline. Differences between methods were small.
+- The iLISI value expected if every neighbourhood matched overall batch proportions is 8.8. It is not a target here: donors differ in cell-type composition, so full mixing is neither expected nor desirable.
+- Lineage silhouettes were near 0 for all methods (−0.005 to +0.009 on a −1 to +1 scale; 10 random subsamples per method, SD 0.002–0.005), as expected for a continuum of states (CAR → pre-osteoblast → osteoblast). Harmony, RPCA and CCA were slightly higher than scVI and the unintegrated baseline, by more than the subsampling variation, but the absolute difference (~0.01) is negligible, so silhouette is not used to rank methods.
+- **Normalization:** SCT + Harmony scored close to LogNormalize + Harmony (iLISI 4.11 vs 4.17; cLISI 1.43 vs 1.38) with the same overall layout, so normalization choice made little difference.
+- **Layouts:** all methods keep the pre-osteoblast → osteoblast continuum and a separate Fibroblast/Articular Chondrocyte island. RPCA splits the CAR population and the fibroblast island into more pieces than the other methods.
+- **Known limitation of the yardstick:** a small group next to the Fibroblast/Articular Chondrocyte island is scored as Stromal/CAR in every method. It is the PDGFRA-high Fibroblast cluster from section 11 (scVI cluster 12, 393 cells): 81% of its cells were scored Stromal/CAR, because it lacks strong PRG4 / COMP and shares PDGFRA with the CAR marker set. It is ~2% of cells, so the scores are barely affected.
+- **Ambiguous cells:** 3–8% of cells per batch had no clear lineage by marker scores.
+- **Donor composition:** lineage proportions differ widely between batches (`02_lineage_by_batch.csv`). The osteolineage fraction (pre-osteoblast + osteoblast/early osteocyte) ranges from ~4–5% (H36, H41) to 37–54% (H21, H23, H24); Fibroblast/Articular Chondrocyte cells come mainly from H21 (20%) and GSE169396 (14%). This matches the donor colour pattern in the integrated UMAPs, where the osteolineage population is drawn mostly from H21, H23 and H24 and the CAR population mostly from H36, H38, H39 and H41. The pattern is therefore explained by differences in cell-type composition between samples, which integration should not remove; whether these reflect donor biology or differences in sampling and tissue processing cannot be determined from these data.
+
+**Methods carried forward**
+- **RPCA**, for its batch-mixing score and population separation.
+- **scVI**, as a deep-learning model of raw counts, and because the scvi-tools framework will be used for planned work on other data types.
+- **SCT + Harmony**, which matches the normalization of the original analysis and allows direct comparison with it.
+- Key downstream results will be compared across the three, so conclusions do not rest on a single integration method.
+
+---
+
 ## Pending
 
-- Integration benchmark: Harmony vs RPCA vs CCA vs scVI on the clean cells, scored for batch mixing and biology conservation.
-- Clustering resolution choice (clustree and stability).
+- Combine the RPCA, scVI and SCT + Harmony embeddings with the raw counts in one lean object for downstream analysis.
+- Clustering resolution choice (clustree and stability) for each carried-forward method, including whether RPCA's additional subdivisions are real subpopulations.
 - Comparison of these labels with the original authors' stromal labels, if available.
 - Osteolineage trajectory (pre-osteoblast → osteoblast).

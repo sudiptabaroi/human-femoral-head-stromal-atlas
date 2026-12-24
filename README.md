@@ -31,7 +31,7 @@ All data are public and de-identified; original studies are credited in [Referen
 1. **QC per dataset**: thresholds matched to each study's sequencing depth ✅
 2. **Subset to mesenchymal lineage**: CAR / stromal, osteoprogenitor and osteoblast-lineage cells ✅
 3. **Doublet detection**: scDblFinder per sample on all cell types, before subsetting; confirmed two marker-suspected doublet clusters (~80% doublets each) ✅
-4. **Integration benchmark**: Harmony vs Seurat RPCA vs CCA (CPU), plus **scVI on GPU** (Google Colab), all using the same 13-batch design. Scored with batch-mixing and biology-conservation metrics (LISI, silhouette)
+4. **Integration benchmark**: Harmony, Seurat RPCA, Seurat CCA, scVI (GPU, Google Colab) and SCT + Harmony against an unintegrated baseline, all on the same cells and 13-batch design; scored for batch mixing and lineage conservation ✅
 5. **Clustering resolution choice**: clustree and cluster stability across resolutions, with a documented rationale for the final resolution
 6. **Annotation**: marker-based cell-type labels, checked against the original authors' stromal labels where these are available
 7. **Stromal fate programs**: UCell module scores for osteogenic vs adipogenic programs; Slingshot trajectory along pre-osteoblast → transitional → mature osteoblast
@@ -42,7 +42,21 @@ All data are public and de-identified; original studies are credited in [Referen
 
 ## Key results
 
-*To be added as analysis is completed: one figure and one sentence per finding.*
+### 1. Integration benchmark
+
+![Benchmark metrics](results/figures/02_benchmark_metrics.png)
+
+- All five integration approaches roughly **doubled batch mixing** (median iLISI 3.7–4.4, vs 2.2 without integration) while **lineage mixing stayed close to the baseline** (median cLISI 1.35–1.45; 1 = lineages fully separate). Differences between methods were small.
+- Changing the normalization (SCTransform instead of LogNormalize, both with Harmony) made little difference.
+- Every method kept the pre-osteoblast → osteoblast/early osteocyte continuum and a separate fibroblast/articular chondrocyte population.
+
+![UMAPs by lineage](results/figures/02_umap_by_lineage.png)
+
+- Samples differ widely in cell-type composition (osteolineage cells range from ~4% to ~54% of a sample's cells), so integrated maps still show donor-enriched regions. This pattern is largely explained by composition, which integration should not remove; whether the composition differences are biological or come from sampling and tissue processing cannot be told from these data.
+- **Carried forward:** RPCA, scVI and SCT + Harmony; key downstream results will be compared across all three.
+- Lineage colours here are marker-score labels used to score the benchmark, not the final cell-type annotation. Full details, limitations and numbers: [`docs/analysis_decisions.md`](docs/analysis_decisions.md) (sections 11–12).
+
+UMAPs coloured by batch: [`results/figures/02_umap_by_batch.png`](results/figures/02_umap_by_batch.png)
 
 ---
 
@@ -70,6 +84,9 @@ git clone https://github.com/sudiptabaroi/human-femoral-head-stromal-atlas.git
 cd human-femoral-head-stromal-atlas
 # Scripts are numbered and run in order; see each script's header for inputs and outputs.
 Rscript scripts/01_doublets_cleanup.R
+Rscript scripts/02_integrate_benchmark.R
+Rscript scripts/02b_sct_harmony_check.R
+Rscript scripts/02c_benchmark_figures.R
 ```
 
 - R steps are written for a standard desktop (developed on 8 GB RAM, CPU only).
@@ -86,9 +103,9 @@ AI assistance (Claude) was used to draft code and documentation. All analysis wa
 
 ## Tools
 
-**Used so far:** R (Seurat v5, scDblFinder) · Python (scanpy, scvi-tools) · Google Colab (GPU) · Git
+**Used so far:** R (Seurat v5, SCTransform, Harmony, scDblFinder, UCell, lisi, ggplot2) · Python (scanpy, scvi-tools) · Google Colab (GPU) · Git
 
-**Planned:** Harmony, UCell, lisi, clustree, Slingshot, DESeq2, Shiny
+**Planned:** clustree, Slingshot, DESeq2, Shiny
 
 ---
 
