@@ -32,7 +32,7 @@ All data are public and de-identified; original studies are credited in [Referen
 2. **Subset to mesenchymal lineage**: CAR / stromal, osteoprogenitor and osteoblast-lineage cells ✅
 3. **Doublet detection**: scDblFinder per sample on all cell types, before subsetting; confirmed two marker-suspected doublet clusters (~80% doublets each) ✅
 4. **Integration benchmark**: Harmony, Seurat RPCA, Seurat CCA, scVI (GPU, Google Colab) and SCT + Harmony against an unintegrated baseline, all on the same cells and 13-batch design; scored for batch mixing and lineage conservation ✅
-5. **Clustering resolution choice**: clustree and cluster stability across resolutions, with a documented rationale for the final resolution
+5. **Clustering resolution**: clustree, subsampling stability, agreement between methods and concordance with the cell-type annotation; resolution 1.0 chosen for all three carried-forward methods ✅
 6. **Annotation**: marker-based cell-type labels, checked against the original authors' stromal labels where these are available
 7. **Stromal fate programs**: UCell module scores for osteogenic vs adipogenic programs; Slingshot trajectory along pre-osteoblast → transitional → mature osteoblast
 8. **Donor-level variation**: pseudobulk across the 12 GSE253355 donors (if donor age / sex metadata allow)
@@ -46,7 +46,7 @@ All data are public and de-identified; original studies are credited in [Referen
 
 ![Benchmark metrics](results/figures/02_benchmark_metrics.png)
 
-- All five integration approaches roughly **doubled batch mixing** (median iLISI 3.7–4.4, vs 2.2 without integration) while **lineage mixing stayed close to the baseline** (median cLISI 1.35–1.45; 1 = lineages fully separate). Differences between methods were small.
+- All five integration approaches **increased batch mixing 1.7- to 2-fold** (median iLISI 3.7–4.4, vs 2.2 without integration) while **lineage mixing stayed close to the baseline** (median cLISI 1.35–1.45; 1 = lineages fully separate). Differences between methods were small.
 - Changing the normalization (SCTransform instead of LogNormalize, both with Harmony) made little difference.
 - Every method kept the pre-osteoblast → osteoblast/early osteocyte continuum and a separate fibroblast/articular chondrocyte population.
 
@@ -57,6 +57,27 @@ All data are public and de-identified; original studies are credited in [Referen
 - Lineage colours here are marker-score labels used to score the benchmark, not the final cell-type annotation. Full details, limitations and numbers: [`docs/analysis_decisions.md`](docs/analysis_decisions.md) (sections 11–12).
 
 UMAPs coloured by batch: [`results/figures/02_umap_by_batch.png`](results/figures/02_umap_by_batch.png)
+
+### 2. Clustering resolution
+
+![Resolution summary](results/figures/03_resolution_summary.png)
+
+- Clusters were reasonably stable across a broad middle range of resolutions (ARI ~0.72–0.85 when 20% of cells are left out). Resolution 1.0 was chosen for all three methods.
+- Cell-type-level conclusions were insensitive to the choice between resolution 0.8 and 1.0.
+- The three methods agree more on cell types than on exact cluster boundaries. Much of the disagreement involves the boundary between Adipo-CAR and Stromal/Osteo-CAR, consistent with these being overlapping states rather than discrete groups.
+- Cell-type make-up of each method's clusters: [`results/figures/03b_cluster_celltype_composition.png`](results/figures/03b_cluster_celltype_composition.png).
+- Details: [`docs/analysis_decisions.md`](docs/analysis_decisions.md) (section 13); cluster trees in `results/figures/03_clustree_*.png`.
+
+### 3. Cell types
+
+![UMAP by cell type](results/figures/03b_umap_celltype.png)
+
+![Marker genes by cell type](results/figures/03b_dotplot_celltype.png)
+
+- Cell types were assigned by the author from marker-gene expression on the scVI clusters.
+- The osteolineage runs from pre-osteoblasts to osteoblasts and a small Osteoblast/Early Osteocyte population, distinguished from the main osteoblast population by higher BAMBI, PTPRZ1 and RAMP1 (DMP1 and SOST only at trace levels). Mature osteocytes are not captured, as expected after enzymatic digestion.
+- "Stromal/Osteo-CAR" is assigned by exclusion (CAR cells without the strong ADIPOQ / LPL profile of Adipo-CAR) and is provisional.
+- One fibroblast population and one fibroblast/articular chondrocyte population are each drawn mainly from a single donor's sample; see `docs/analysis_decisions.md` (section 11).
 
 ---
 
@@ -87,6 +108,8 @@ Rscript scripts/01_doublets_cleanup.R
 Rscript scripts/02_integrate_benchmark.R
 Rscript scripts/02b_sct_harmony_check.R
 Rscript scripts/02c_benchmark_figures.R
+Rscript scripts/03_clustering_resolution.R
+Rscript scripts/03b_annotation_figures.R
 ```
 
 - R steps are written for a standard desktop (developed on 8 GB RAM, CPU only).
@@ -103,9 +126,9 @@ AI assistance (Claude) was used to draft code and documentation. All analysis wa
 
 ## Tools
 
-**Used so far:** R (Seurat v5, SCTransform, Harmony, scDblFinder, UCell, lisi, ggplot2) · Python (scanpy, scvi-tools) · Google Colab (GPU) · Git
+**Used so far:** R (Seurat v5, SCTransform, Harmony, scDblFinder, UCell, lisi, clustree, mclust, ggplot2) · Python (scanpy, scvi-tools) · Google Colab (GPU) · Git
 
-**Planned:** clustree, Slingshot, DESeq2, Shiny
+**Planned:** Slingshot, DESeq2, Shiny
 
 ---
 

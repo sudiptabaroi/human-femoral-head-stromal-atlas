@@ -139,13 +139,13 @@ A full list of removed cells and reasons is saved alongside the analysis.
 | 2, 3, 5 | Stromal / Osteo-CAR | CAR markers without the strong ADIPOQ / LPL profile; see note below |
 | 6, 8 | Pre-osteoblast | LIMCH1, ANGPT4, ITGA8, ITGA9, WIF1, NPNT, RUNX2, DLX5 |
 | 9 | Osteoblast | SP7, COL1A1, IBSP, SPP1, BGLAP, IRX5, BAMBI, MMP16, RAMP1 |
-| 10 | Osteoblast/Early Osteocyte | Osteoblast markers plus DMP1, strong PTPRZ1 and trace SOST |
+| 10 | Osteoblast/Early Osteocyte | Osteoblast markers with higher BAMBI, PTPRZ1 and RAMP1 than cluster 9 |
 | 7 | Fibroblast / articular chondrocyte | PRG4, CLEC3B, COMP |
 | 12 | Fibroblast | PDGFRA high, LEPR / CXCL12 low |
 | 11 | Smooth muscle | ACTA2 high |
 
 - **Clusters 2, 3, 5:** their top marker genes did not separate them clearly from other CAR clusters. The Osteo-CAR label is assigned **by exclusion** (they lack the strong ADIPOQ / LPL profile of clusters 0, 1, 4) rather than by positive markers, and is provisional. Cluster 5 shows modest RUNX2 expression, consistent with osteo-priming.
-- **Early osteocyte features, no mature osteocytes:** cluster 10 shows DMP1, strong PTPRZ1 and trace SOST, so it is labelled Osteoblast/Early Osteocyte. Mature osteocytes are not captured, as expected for cells released by enzymatic digestion. In labels, "/" means the cluster carries features of both states.
+- **Early osteocyte features, no mature osteocytes:** cluster 10 shows higher BAMBI, PTPRZ1 and RAMP1 than the main osteoblast cluster (9), so it is labelled Osteoblast/Early Osteocyte. DMP1 and SOST are detected only at trace levels and do not clearly separate the two clusters in the final marker plots. Mature osteocytes are not captured, as expected for cells released by enzymatic digestion. In labels, "/" means the cluster carries features of both states.
 - **Donor-dominated clusters remain:** cluster 7 is mostly from donor H21 and cluster 12 mostly from donor H23 (see `cluster_by_batch.csv`). Both have distinct marker profiles, but with one donor dominating, a donor-specific or technical contribution cannot be excluded.
 - **These labels are not used to score the integration benchmark.** They were derived from scVI clusters, so using them as the yardstick would favour scVI. The benchmark uses lineage labels from marker-gene scores on the expression data, which are independent of any integration method.
 
@@ -170,7 +170,7 @@ A full list of removed cells and reasons is saved alongside the analysis.
 | scVI | 3.70 | 1.45 |
 | SCT + Harmony | 4.11 | 1.43 |
 
-- Every method roughly doubled batch mixing compared with no integration, while lineage mixing stayed close to the baseline. Differences between methods were small.
+- Every method increased batch mixing 1.7- to 2-fold compared with no integration (scVI 1.7-fold; the others 1.9- to 2.0-fold), while lineage mixing stayed close to the baseline. Differences between methods were small.
 - The iLISI value expected if every neighbourhood matched overall batch proportions is 8.8. It is not a target here: donors differ in cell-type composition, so full mixing is neither expected nor desirable.
 - Lineage silhouettes were near 0 for all methods (−0.005 to +0.009 on a −1 to +1 scale; 10 random subsamples per method, SD 0.002–0.005), as expected for a continuum of states (CAR → pre-osteoblast → osteoblast). Harmony, RPCA and CCA were slightly higher than scVI and the unintegrated baseline, by more than the subsampling variation, but the absolute difference (~0.01) is negligible, so silhouette is not used to rank methods.
 - **Normalization:** SCT + Harmony scored close to LogNormalize + Harmony (iLISI 4.11 vs 4.17; cLISI 1.43 vs 1.38) with the same overall layout, so normalization choice made little difference.
@@ -187,9 +187,29 @@ A full list of removed cells and reasons is saved alongside the analysis.
 
 ---
 
+## 13. Clustering resolution
+
+**Evidence gathered** (each carried-forward method, Louvain clustering in Seurat, resolutions 0.2–1.6):
+- **clustree** (visual inspection): scVI splits cleanly up to ~0.8 and RPCA up to ~1.2, with cells crossing between branches above these; SCT + Harmony shows crossings from low resolution.
+- **Stability** (5 subsamples of 80% of cells; ARI against the full-data clusters): mostly 0.72–0.85 across 0.4–1.2 for all three methods, with overlapping error bars. scVI dropped to ~0.65 at 1.4–1.6.
+- **Agreement between methods** (cluster-level ARI): 0.25–0.53, generally highest at low resolution.
+- **Concordance with the cell-type annotation** (share of cells whose cluster's majority cell type matches their own label): scVI 92–93%, RPCA 83%, SCT + Harmony 71–72%. The annotation was made on scVI clusters, so this favours scVI.
+- **Cell-type-level agreement between methods** (each cell labelled by its cluster's majority cell type): ARI 0.44–0.61, higher than at cluster level. The methods agree more on cell types than on cluster boundaries.
+
+**Decision: resolution 1.0 for all three methods** (RPCA 17, scVI 16, SCT + Harmony 20 clusters). This matches the resolution of the original analysis. **Cell-type-level conclusions were insensitive to the choice between 0.8 and 1.0:** concordance and cell-type-level agreement changed by about 1 percentage point or less, apart from a drop from 0.47 to 0.44 in scVI vs SCT + Harmony agreement.
+
+**What the methods agree and disagree on**
+- The osteolineage (pre-osteoblast → osteoblast → osteoblast/early osteocyte) and the fibroblast populations form clean clusters in all methods.
+- Much of the disagreement involves the boundary between Adipo-CAR and Stromal/Osteo-CAR, the boundary assigned by exclusion in section 11 (judged from the cell-type-by-cluster tables, not separately quantified). Different methods placing it differently is consistent with these being overlapping states along a gradient rather than discrete groups.
+- RPCA subdivides Adipo-CAR into several clusters, each 81–95% Adipo-CAR, and has three mixed clusters (cell counts and donor shares measured at resolution 0.8; the same three clusters appear at 1.0): one on the CAR-subtype boundary (1,702 cells), one combining smooth muscle and CAR cells (264 cells; scVI separates smooth muscle cleanly) and one combining osteolineage and fibroblast/articular cells (184 cells, with GSE169396 cells enriched about fivefold). Each draws on many donors and none is dominated by a single batch, so none appears to be a single-batch artifact.
+- SCT + Harmony mixes the two CAR subtypes in most of its CAR clusters at both resolutions, so this reflects its embedding rather than the resolution.
+
+**All three methods are carried forward**, with results compared across them.
+
+---
+
 ## Pending
 
-- Combine the RPCA, scVI and SCT + Harmony embeddings with the raw counts in one lean object for downstream analysis.
-- Clustering resolution choice (clustree and stability) for each carried-forward method, including whether RPCA's additional subdivisions are real subpopulations.
+- Marker genes for each method's clusters at resolution 1.0, including RPCA's Adipo-CAR subdivisions.
 - Comparison of these labels with the original authors' stromal labels, if available.
 - Osteolineage trajectory (pre-osteoblast → osteoblast).
