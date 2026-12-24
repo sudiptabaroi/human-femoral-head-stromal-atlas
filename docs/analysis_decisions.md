@@ -200,9 +200,11 @@ A full list of removed cells and reasons is saved alongside the analysis.
 
 **What the methods agree and disagree on**
 - The osteolineage (pre-osteoblast → osteoblast → osteoblast/early osteocyte) and the fibroblast populations form clean clusters in all methods.
-- Much of the disagreement involves the boundary between Adipo-CAR and Stromal/Osteo-CAR, the boundary assigned by exclusion in section 11 (judged from the cell-type-by-cluster tables, not separately quantified). Different methods placing it differently is consistent with these being overlapping states along a gradient rather than discrete groups.
+- Much of the disagreement involves the boundary between Adipo-CAR and Stromal/Osteo-CAR, the boundary assigned by exclusion in section 11 (judged from the cell-type-by-cluster tables, not separately quantified). Whether these two groups are discrete states or part of a continuum would need trajectory or similar analysis and is not claimed here.
 - RPCA subdivides Adipo-CAR into several clusters, each 81–95% Adipo-CAR, and has three mixed clusters (cell counts and donor shares measured at resolution 0.8; the same three clusters appear at 1.0): one on the CAR-subtype boundary (1,702 cells), one combining smooth muscle and CAR cells (264 cells; scVI separates smooth muscle cleanly) and one combining osteolineage and fibroblast/articular cells (184 cells, with GSE169396 cells enriched about fivefold). Each draws on many donors and none is dominated by a single batch, so none appears to be a single-batch artifact.
 - SCT + Harmony mixes the two CAR subtypes in most of its CAR clusters at both resolutions, so this reflects its embedding rather than the resolution.
+
+- **THY1-high Adipo-CAR:** at resolution 1.0, both RPCA (clusters 2 and 11) and scVI (clusters 2 and 6) separate THY1-high Adipo-CAR clusters from ADIPOQ / LPL-high ones (RPCA cluster 4, scVI cluster 1), seen in the per-method marker dot plots. Two methods finding the same split makes it worth testing; whether it is a distinct cell state has not been tested.
 
 **All three methods are carried forward**, with results compared across them.
 
@@ -210,6 +212,6 @@ A full list of removed cells and reasons is saved alongside the analysis.
 
 ## Pending
 
-- Marker genes for each method's clusters at resolution 1.0, including RPCA's Adipo-CAR subdivisions.
+- Marker genes for each method's clusters at resolution 1.0, including the THY1-high vs ADIPOQ / LPL-high Adipo-CAR split.
 - Comparison of these labels with the original authors' stromal labels, if available.
 - Osteolineage trajectory (pre-osteoblast → osteoblast).

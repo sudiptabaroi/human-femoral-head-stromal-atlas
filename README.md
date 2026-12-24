@@ -64,7 +64,7 @@ UMAPs coloured by batch: [`results/figures/02_umap_by_batch.png`](results/figure
 
 - Clusters were reasonably stable across a broad middle range of resolutions (ARI ~0.72–0.85 when 20% of cells are left out). Resolution 1.0 was chosen for all three methods.
 - Cell-type-level conclusions were insensitive to the choice between resolution 0.8 and 1.0.
-- The three methods agree more on cell types than on exact cluster boundaries. Much of the disagreement involves the boundary between Adipo-CAR and Stromal/Osteo-CAR, consistent with these being overlapping states rather than discrete groups.
+- The three methods agree more on cell types than on exact cluster boundaries. Much of the disagreement involves the boundary between Adipo-CAR and Stromal/Osteo-CAR.
 - Cell-type make-up of each method's clusters: [`results/figures/03b_cluster_celltype_composition.png`](results/figures/03b_cluster_celltype_composition.png).
 - Details: [`docs/analysis_decisions.md`](docs/analysis_decisions.md) (section 13); cluster trees in `results/figures/03_clustree_*.png`.
 
@@ -78,6 +78,14 @@ UMAPs coloured by batch: [`results/figures/02_umap_by_batch.png`](results/figure
 - The osteolineage runs from pre-osteoblasts to osteoblasts and a small Osteoblast/Early Osteocyte population, distinguished from the main osteoblast population by higher BAMBI, PTPRZ1 and RAMP1 (DMP1 and SOST only at trace levels). Mature osteocytes are not captured, as expected after enzymatic digestion.
 - "Stromal/Osteo-CAR" is assigned by exclusion (CAR cells without the strong ADIPOQ / LPL profile of Adipo-CAR) and is provisional.
 - One fibroblast population and one fibroblast/articular chondrocyte population are each drawn mainly from a single donor's sample; see `docs/analysis_decisions.md` (section 11).
+
+### 4. The three integrations side by side
+
+![UMAPs of the three methods](results/figures/03c_umap_methods.png)
+
+- Top row: the same cell-type labels on each method's map. Bottom row: each method's own clusters at resolution 1.0.
+- Marker genes for each method's clusters, so they can be judged on their own terms rather than only against the scVI-based labels: [RPCA](results/figures/03c_dotplot_RPCA.png) · [scVI](results/figures/03c_dotplot_scVI.png) · [SCT + Harmony](results/figures/03c_dotplot_SCT_Harmony.png).
+- Both RPCA and scVI split Adipo-CAR cells into an ADIPOQ / LPL-high subset and a THY1-high subset. Whether the THY1-high cells form a distinct state has not yet been tested.
 
 ---
 
