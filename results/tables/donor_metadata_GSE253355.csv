@@ -1,0 +1,13 @@
+donor,Sex,Age,Disease for surgery,Ethnicity,osteoporosis_selfreport,bm_disease,bm_disease_name,age_group
+H14,Male,64,Left hip primary osteoarthritis.,,No,No,na,<=65
+H21,Male,57,L hip arthritis,African-American,No,No,na,<=65
+H23,Male,59,osteoarthritis,African-American,No,Yes,anemia,<=65
+H24,Female,73,L hip DJD,Caucasian,Don't know,No,na,>65
+H32,Female,65,DJD,African-American,Don't know,No,na,<=65
+H33,Male,74,DJD,Caucasian,No,No,na,>65
+H34,Male,52,DJD,Caucasian,No,No,na,<=65
+H35,Female,66,R hip severe osteoarthritis,Caucasian,Yes,No,na,>65
+H36,Female,65,L hip severe OA,African-American,No,No,na,<=65
+H38,Female,71,L hip severe OA,African-American,No,No,na,>65
+H39,Male,72,R hip severe osteoarthritis,African-American,No,No,na,>65
+H41,Female,54,R hip severe osteoarthritis,African-American,No,Yes,iron deficiency anemia,<=65

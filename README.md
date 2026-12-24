@@ -17,11 +17,13 @@ How consistent are mesenchymal (stromal, osteoprogenitor, osteoblast-lineage) ce
 
 | Dataset | Study | What it contains | Role here |
 |---|---|---|---|
-| **GSE253355** | Bandyopadhyay et al., *Cell* 2024 | Human femoral head bone marrow; enriched non-hematopoietic cells, 12 donors | Main atlas |
-| **GSE169396** | Qiu et al., *Aging* 2021 | Human femoral head tissue cells from 4 donors | Small external comparison from an independent lab and protocol |
+| **GSE253355** | Bandyopadhyay et al., *Cell* 2024 | Femoral head bone marrow from 12 hip-replacement patients with osteoarthritis (6 male, 6 female, age 52–74) | Main atlas |
+| **GSE169396** | Qiu et al., *Aging* 2021 | Femoral head tissue from 4 hip-replacement patients (2 male, 2 female, age 31–66; osteoarthritis with osteoporosis or osteopenia, one without BMD) | Small external comparison from an independent lab and protocol |
 
 Only **mesenchymal lineage cells** are kept: **19,407 cells** after QC, doublet removal and removal of low-quality clusters (19,073 GSE253355 · 334 GSE169396).
-Every filtering and design choice, with its evidence, is recorded in [`docs/analysis_decisions.md`](docs/analysis_decisions.md).
+Every filtering and design choice, with its evidence, is recorded in [`docs/analysis_decisions.md`](docs/analysis_decisions.md). Per-donor details (sex, age, diagnosis) and the comparisons they allow are in [`docs/donor_metadata.md`](docs/donor_metadata.md).
+
+**Note:** all donors in both studies had osteoarthritis and underwent hip replacement, so neither dataset includes bone-healthy controls.
 All data are public and de-identified; original studies are credited in [References](#references).
 
 ---

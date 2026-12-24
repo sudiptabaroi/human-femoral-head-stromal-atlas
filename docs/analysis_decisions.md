@@ -11,6 +11,8 @@ This file records each analysis choice in this project, the reason for it, and t
 | GSE253355 | Bandyopadhyay et al., *Cell* 2024 | Main atlas: 12 donors, enriched non-hematopoietic bone marrow cells |
 | GSE169396 | Qiu et al., *Aging* 2021 | External comparison: 4 donors, whole femoral head tissue digest |
 
+**Donors:** GSE253355 has 12 hip-replacement patients with osteoarthritis (6 male, 6 female, age 52–74). GSE169396 has 4 hip-replacement patients (age 31–66) with osteoarthritis plus osteoporosis (1), osteopenia (2) or no BMD measurement (1). Neither study includes bone-healthy controls. Per-donor details and the comparisons they allow: `docs/donor_metadata.md`.
+
 **Why these two:** both profile human femoral head, so tissue source is matched, but they differ in lab, enrichment strategy and sequencing depth. That makes them a realistic integration test.
 
 **Known difference between studies:** Qiu et al. report about 1,035 genes detected per cell on average; Bandyopadhyay cells show clearly higher gene counts per cell in the pre-filter QC plots. This depth difference is a technical factor that can separate the studies independently of biology. It is considered when interpreting where Qiu cells fall.
