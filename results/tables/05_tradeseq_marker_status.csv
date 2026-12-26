@@ -1,0 +1,17 @@
+"group","gene","in_2000_genes","converged","plotted"
+"Pan-mesenchymal / CAR","PDGFRA",FALSE,TRUE,TRUE
+"Pan-mesenchymal / CAR","CXCL12",TRUE,TRUE,TRUE
+"Pan-mesenchymal / CAR","LEPR",FALSE,TRUE,TRUE
+"Adipo-MSC","PPARG",TRUE,TRUE,TRUE
+"Adipo-MSC","LPL",TRUE,TRUE,TRUE
+"Adipo-MSC","APOE",TRUE,TRUE,TRUE
+"Osteo / Osteoblast","RUNX2",FALSE,TRUE,TRUE
+"Osteo / Osteoblast","NCAM1",FALSE,TRUE,TRUE
+"Osteo / Osteoblast","SP7",FALSE,TRUE,TRUE
+"Osteo / Osteoblast","IBSP",TRUE,TRUE,TRUE
+"Osteo / Osteoblast","BGLAP",TRUE,TRUE,TRUE
+"Osteo / Osteoblast","SPP1",TRUE,TRUE,TRUE
+"Osteo / Osteoblast","COL1A1",TRUE,TRUE,TRUE
+"APOD+ MSC","APOD",TRUE,TRUE,TRUE
+"APOD+ MSC","GSN",FALSE,TRUE,TRUE
+"APOD+ MSC","DCN",FALSE,TRUE,TRUE

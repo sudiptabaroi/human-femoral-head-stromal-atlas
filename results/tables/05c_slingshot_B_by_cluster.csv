@@ -1,0 +1,51 @@
+"run","lineage","cluster","majority_celltype","n_cells","pct_on_lineage","median_pseudotime"
+"B","Lineage1","6","Adipo-CAR",1275,95.5,4.02
+"B","Lineage1","1","Adipo-CAR",2786,99.2,6.18
+"B","Lineage1","5","Stromal/Osteo-CAR",1355,7.9,6.28
+"B","Lineage1","7","Stromal/Osteo-CAR",935,8.6,6.63
+"B","Lineage1","13","Stromal/Osteo-CAR",135,16.3,7.18
+"B","Lineage1","4","Stromal/Osteo-CAR",1595,100,7.25
+"B","Lineage1","0","Pre-osteoblast",3668,100,8.64
+"B","Lineage1","9","Pre-osteoblast",631,33.9,9.02
+"B","Lineage1","3","Osteoblast",2525,100,10.45
+"B","Lineage1","15","Osteoblast/Early Osteocyte",106,100,15.34
+"B","Lineage2","6","Adipo-CAR",1275,95.6,4.02
+"B","Lineage2","1","Adipo-CAR",2786,99.2,6.22
+"B","Lineage2","7","Stromal/Osteo-CAR",935,8.7,6.65
+"B","Lineage2","13","Stromal/Osteo-CAR",135,15.6,7.13
+"B","Lineage2","4","Stromal/Osteo-CAR",1595,100,7.32
+"B","Lineage2","0","Pre-osteoblast",3668,100,8.88
+"B","Lineage2","3","Osteoblast",2525,44.2,9.42
+"B","Lineage2","9","Pre-osteoblast",631,100,10.83
+"B","Lineage2","5","Stromal/Osteo-CAR",1355,34.4,12.97
+"B","Lineage2","15","Osteoblast/Early Osteocyte",106,0,NA
+"B","Lineage3","6","Adipo-CAR",1275,95.8,4.02
+"B","Lineage3","4","Stromal/Osteo-CAR",1595,100,7.15
+"B","Lineage3","13","Stromal/Osteo-CAR",135,100,7.5
+"B","Lineage3","0","Pre-osteoblast",3668,68.3,8.35
+"B","Lineage3","9","Pre-osteoblast",631,28.7,8.5
+"B","Lineage3","3","Osteoblast",2525,42.9,8.89
+"B","Lineage3","7","Stromal/Osteo-CAR",935,17.2,10.51
+"B","Lineage3","1","Adipo-CAR",2786,100,10.77
+"B","Lineage3","5","Stromal/Osteo-CAR",1355,12.8,10.8
+"B","Lineage3","15","Osteoblast/Early Osteocyte",106,0,NA
+"B","Lineage4","6","Adipo-CAR",1275,95.5,4.02
+"B","Lineage4","1","Adipo-CAR",2786,99.4,6.38
+"B","Lineage4","13","Stromal/Osteo-CAR",135,15.6,7.06
+"B","Lineage4","4","Stromal/Osteo-CAR",1595,21.1,7.17
+"B","Lineage4","0","Pre-osteoblast",3668,64.1,8.42
+"B","Lineage4","3","Osteoblast",2525,36.5,8.48
+"B","Lineage4","7","Stromal/Osteo-CAR",935,13.6,9.56
+"B","Lineage4","9","Pre-osteoblast",631,60.7,9.79
+"B","Lineage4","5","Stromal/Osteo-CAR",1355,100,11.37
+"B","Lineage4","15","Osteoblast/Early Osteocyte",106,0,NA
+"B","Lineage5","6","Adipo-CAR",1275,100,4.57
+"B","Lineage5","1","Adipo-CAR",2786,99.6,6.35
+"B","Lineage5","5","Stromal/Osteo-CAR",1355,12.5,6.96
+"B","Lineage5","13","Stromal/Osteo-CAR",135,20.7,7.08
+"B","Lineage5","4","Stromal/Osteo-CAR",1595,22.9,7.19
+"B","Lineage5","0","Pre-osteoblast",3668,63.8,8.31
+"B","Lineage5","3","Osteoblast",2525,37.7,8.47
+"B","Lineage5","9","Pre-osteoblast",631,41.2,9.22
+"B","Lineage5","7","Stromal/Osteo-CAR",935,100,10.86
+"B","Lineage5","15","Osteoblast/Early Osteocyte",106,0,NA

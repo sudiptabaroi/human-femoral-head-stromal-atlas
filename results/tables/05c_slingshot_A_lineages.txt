@@ -1,0 +1,6 @@
+Root: 6
+Lineage1: 6 -> 1 -> 4 -> 0 -> 3 -> 15
+Lineage2: 6 -> 1 -> 4 -> 0 -> 9
+Lineage3: 6 -> 1 -> 4 -> 13
+Lineage4: 6 -> 1 -> 5
+Lineage5: 6 -> 1 -> 7

@@ -1,0 +1,29 @@
+name: sctraj
+channels:
+  - conda-forge
+dependencies:
+  - r-base
+  - r-seurat
+  - r-monocle3
+  - bioconductor-slingshot
+  - bioconductor-tradeseq
+  - bioconductor-singlecellexperiment
+  - bioconductor-scater
+  - bioconductor-scran
+  - bioconductor-batchelor
+  - bioconductor-zellkonverter
+  - r-tidyverse
+  - r-patchwork
+  - r-pheatmap
+  - r-hdf5r
+  - r-irkernel
+  - jupyterlab
+  - r-remotes
+  - r-biocmanager
+  - gxx_linux-64
+  - gfortran_linux-64
+  - make
+  - r-hiclimr
+  - r-rfast
+  - r-doparallel
+prefix: /home/star/miniforge3/envs/sctraj

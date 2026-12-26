@@ -1,0 +1,11 @@
+"cluster","majority_celltype","n_cells","score_q25","score_median","score_q75","pct_Differentiated","pct_Unipotent","pct_Oligopotent","pct_Multipotent","pct_Pluripotent","pct_Totipotent"
+"6","Adipo-CAR",1275,0.414,0.547,0.605,3.1,8.8,30.4,57.8,0,0
+"5","Stromal/Osteo-CAR",1355,0.27,0.398,0.52,11,24.8,37.8,26.4,0,0
+"1","Adipo-CAR",2786,0.254,0.364,0.454,13,29.1,40.1,17.8,0,0
+"0","Pre-osteoblast",3668,0.231,0.336,0.432,14.6,35,35.7,14.8,0,0
+"9","Pre-osteoblast",631,0.203,0.336,0.443,19,30.4,33.3,17.3,0,0
+"13","Stromal/Osteo-CAR",135,0.231,0.32,0.419,16.3,37.8,34.8,11.1,0,0
+"3","Osteoblast",2525,0.226,0.305,0.409,14.9,43.2,30.9,11.1,0,0
+"4","Stromal/Osteo-CAR",1595,0.206,0.285,0.399,17.8,44.4,28.8,9,0,0
+"7","Stromal/Osteo-CAR",935,0.11,0.268,0.387,32.1,32.4,27.4,8.1,0,0
+"15","Osteoblast/Early Osteocyte",106,0.08,0.251,0.367,40.6,26.4,31.1,1.9,0,0

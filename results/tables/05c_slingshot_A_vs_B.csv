@@ -1,0 +1,6 @@
+"lineage_A","end_cluster","lineage_B","n_cells","spearman"
+"Lineage1","15","Lineage1",12248,0.987
+"Lineage2","9","Lineage2",11315,0.959
+"Lineage3","13","Lineage3",9437,0.782
+"Lineage4","5","Lineage4",9047,0.971
+"Lineage5","7","Lineage5",8728,0.736

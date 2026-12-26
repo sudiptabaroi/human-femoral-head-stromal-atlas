@@ -174,9 +174,9 @@ A full list of removed cells and reasons is saved alongside the analysis.
 
 - Every method increased batch mixing 1.7- to 2-fold compared with no integration (scVI 1.7-fold; the others 1.9- to 2.0-fold), while lineage mixing stayed close to the baseline. Differences between methods were small.
 - The iLISI value expected if every neighbourhood matched overall batch proportions is 8.8. It is not a target here: donors differ in cell-type composition, so full mixing is neither expected nor desirable.
-- Lineage silhouettes were near 0 for all methods (−0.005 to +0.009 on a −1 to +1 scale; 10 random subsamples per method, SD 0.002–0.005), as expected for a continuum of states (CAR → pre-osteoblast → osteoblast). Harmony, RPCA and CCA were slightly higher than scVI and the unintegrated baseline, by more than the subsampling variation, but the absolute difference (~0.01) is negligible, so silhouette is not used to rank methods.
+- Lineage silhouettes were near 0 for all methods (−0.005 to +0.009 on a −1 to +1 scale; 10 random subsamples per method, SD 0.002–0.005), as expected when lineages are not sharply separated (CAR, pre-osteoblast and osteoblast cells lie next to each other on the map). Harmony, RPCA and CCA were slightly higher than scVI and the unintegrated baseline, by more than the subsampling variation, but the absolute difference (~0.01) is negligible, so silhouette is not used to rank methods.
 - **Normalization:** SCT + Harmony scored close to LogNormalize + Harmony (iLISI 4.11 vs 4.17; cLISI 1.43 vs 1.38) with the same overall layout, so normalization choice made little difference.
-- **Layouts:** all methods keep the pre-osteoblast → osteoblast continuum and a separate Fibroblast/Articular Chondrocyte island. RPCA splits the CAR population and the fibroblast island into more pieces than the other methods.
+- **Layouts:** all methods keep pre-osteoblasts and osteoblasts in neighbouring regions and a separate Fibroblast/Articular Chondrocyte island. RPCA splits the CAR population and the fibroblast island into more pieces than the other methods.
 - **Known limitation of the yardstick:** a small group next to the Fibroblast/Articular Chondrocyte island is scored as Stromal/CAR in every method. It is the PDGFRA-high Fibroblast cluster from section 11 (scVI cluster 12, 393 cells): 81% of its cells were scored Stromal/CAR, because it lacks strong PRG4 / COMP and shares PDGFRA with the CAR marker set. It is ~2% of cells, so the scores are barely affected.
 - **Ambiguous cells:** 3–8% of cells per batch had no clear lineage by marker scores.
 - **Donor composition:** lineage proportions differ widely between batches (`02_lineage_by_batch.csv`). The osteolineage fraction (pre-osteoblast + osteoblast/early osteocyte) ranges from ~4–5% (H36, H41) to 37–54% (H21, H23, H24); Fibroblast/Articular Chondrocyte cells come mainly from H21 (20%) and GSE169396 (14%). This matches the donor colour pattern in the integrated UMAPs, where the osteolineage population is drawn mostly from H21, H23 and H24 and the CAR population mostly from H36, H38, H39 and H41. The pattern is therefore explained by differences in cell-type composition between samples, which integration should not remove; whether these reflect donor biology or differences in sampling and tissue processing cannot be determined from these data.
@@ -232,7 +232,96 @@ A full list of removed cells and reasons is saved alongside the analysis.
 
 ---
 
+## 15. Osteolineage trajectory
+
+**Cells:** 15,011 cells from 10 scVI clusters: Adipo-CAR (1, 6), Stromal/Osteo-CAR (4, 5, 7, 13), Pre-osteoblast (0, 9), Osteoblast (3) and Osteoblast/Early Osteocyte (15). Left out: the THY1+ MSC-like cluster (2), Fibroblast, Fibroblast/Articular Chondrocyte and Smooth muscle cell clusters.
+
+**Where it ran:** steps 05b, 05c, 05e, 05f and 05h ran on a home Linux server (4 cores, 11 GB RAM) in a conda environment (R 4.4.3, slingshot 2.14.0, tradeSeq 1.20.0, CytoTRACE2 1.1.0; details in [`env/README.md`](../env/README.md)). Export (05a) and figures (05d, 05g) ran on the desktop.
+
+### 15a. Developmental potency (CytoTRACE2)
+**Method:** absolute CytoTRACE2 score per cell (human model; raw counts). Cells were scored in random chunks of up to 4,000 on one core because of memory; the chunk size is below the package's own batch size. The relative score, which is rescaled within each run, was not used.
+
+**Result:**
+- **Cluster 6 (Adipo-CAR)** had the highest median score (0.547; 58% of cells called multipotent). It was the highest of clusters 1, 5 and 6 in 9 of 13 batches; of the 4 exceptions, two had 3 and 6 cells in cluster 6.
+- Next were cluster 5 (Stromal/Osteo-CAR, 0.398) and cluster 1 (Adipo-CAR, 0.364). The lowest was cluster 15 (Osteoblast/Early Osteocyte, 0.251; 41% called differentiated).
+- Medians of the other clusters span only 0.25–0.40 and their interquartile ranges overlap widely, so the scores give a direction rather than separating stages.
+- The Stromal/Osteo-CAR clusters are not uniform: clusters 4 and 7 score below the pre-osteoblast clusters. Cluster 4 is the APOD-high cluster (section 14); its low score is consistent with, but does not show, the interpretation that the APOD/GSN/DCN state lies downstream of stable progenitors.
+- One donor (H41) contributes 38% of cluster 6's cells and has high scores in all three CAR clusters, so donor effects on the absolute score are present.
+- Cluster 2 (THY1+ MSC-like) was not scored. Cluster 6, which sits between the Adipo-MSC and THY1+ MSC signatures, scored highest, so the most potent cells overall may include cells outside this subset.
+
+**Possible explanations for the most potent cells falling in an Adipo-CAR cluster (author's note; none tested here):**
+- these cells are transcriptionally similar to Adipo-CAR cells;
+- they share the few markers used to identify Adipo-CAR cells;
+- clustering grouped an early population together with early Adipo-CAR cells;
+- all donors are older adults (52–74 years in GSE253355), and with age marrow progenitors are thought to shift toward the adipocyte lineage, as marrow fills with fat and bone healing declines. This study has no young donors, so an age effect cannot be tested directly.
+
+CytoTRACE2 measures how undifferentiated a transcriptome looks; it does not say which lineage a cell is heading toward.
+
+### 15b. Lineages and pseudotime (Slingshot)
+**Method:** Slingshot on the scVI embedding (30 dimensions), with the scVI clusters (resolution 1.0) as cluster labels and `approx_points = 150`. End points were not specified. Two root choices were run:
+- **A:** cluster 6 (highest CytoTRACE2 score, section 15a);
+- **B:** clusters 1 and 6 merged into one starting group (both Adipo-CAR).
+
+**Result:** both roots gave the same five lineages, all starting at cluster 6 then 1:
+- Lineage 1: 6 → 1 → 4 → 0 → 3 → 15 (to Osteoblast/Early Osteocyte);
+- Lineage 2: 6 → 1 → 4 → 0 → 9 (to the second Pre-osteoblast cluster);
+- Lineages 3, 4 and 5: short branches ending at the Stromal/Osteo-CAR clusters 13, 5 and 7.
+
+Median pseudotime on lineage 1 (root A) rises in that order: cluster 6 4.2, 1 6.3, 4 7.2, 0 8.5, 3 10.3, 15 15.2.
+
+**Agreement between roots A and B** (Spearman correlation of pseudotime, cells on both lineages): lineage 1 0.987, lineage 2 0.959, lineage 4 0.971, lineage 3 0.782, lineage 5 0.736.
+
+**Interpretation and limits:**
+- Lineages 1 and 2 (the osteoblast direction) do not depend on the root choice and are carried forward. Lineages 3–5 are less stable; they probably reflect where the tree attaches outlying CAR clusters and are **not reported as cell fates**.
+- Slingshot connects each cluster to its nearest neighbours, so some cluster must lie between the Adipo-CAR and pre-osteoblast clusters; here it is cluster 4. This shows that cluster 4 lies between them in the scVI embedding, **not that cells pass through cluster 4**. Cluster 4 also scored lower in CytoTRACE2 (0.285) than the pre-osteoblasts (0.336), and it is the APOD-high cluster (section 14).
+- **No adipocyte branch is expected:** mature adipocytes do not survive the cell isolation, so the data can contain at most cells shifted toward the adipocyte lineage.
+- Pseudotime is an ordering inferred from one snapshot of many cells, starting from a chosen root; it is not measured time. In the lineage figure, arrows point away from the chosen root and show the inferred order, not observed movement.
+- The RPCA embedding was not used as a check.
+
+### 15c. Genes along the lineages (tradeSeq)
+**Input:**
+- Lineages 1 and 2 of root A, with Slingshot's pseudotime and lineage weights.
+- Cells from the clusters on those lineages only (6, 1, 4, 0, 9, 3, 15): 12,570 cells. Cells of clusters 5, 7 and 13 were left out even where they had some weight on lineage 1.
+- The 2,000 most variable genes within the 15,011-cell subset (Seurat vst), with mitochondrial and ribosomal genes excluded.
+- Batch (12 donors plus pooled GSE169396) as a covariate, because donors differ in composition and expression (e.g. H41 provides 38% of cluster 6).
+- Offset: log library size computed from all genes, not only the 2,000.
+
+**Number of knots:** `evaluateK` on 150 random genes, 3–8 knots. Mean AIC relative to 3 knots: 4 −101, 5 −153, 6 −176, 7 −202, 8 −222 (lower is better); 80 of 150 genes fitted best at 8. Gains shrank with each knot but did not level off; with this many cells AIC keeps rewarding flexibility. **8 knots** were chosen by the author. The full fit took 1.8 h on 3 cores.
+
+**Convergence:** the model fit converged for **1,644 of 2,000 genes**. Convergence describes the fitting procedure, not biology: genes that did not converge are mostly sparse or confined to a small part of the path. They were excluded, and FDR (Benjamini-Hochberg) was recomputed among converged genes. Results may therefore **under-represent genes restricted to small segments**, such as the 106-cell cluster 15.
+
+**Results (converged genes, FDR < 0.05):**
+| Test | Question | Genes |
+|---|---|---|
+| **Start vs end, lineage 1** (main result) | Different at the end of lineage 1 than at its start? | **663** of 1,644 (456 higher at the start, 207 higher at the end) |
+| Different ends | Different between the end of lineage 1 (cluster 15) and of lineage 2 (cluster 9)? | 539 of 1,644 |
+| Pattern (with caution) | Different curve shape between the two lineages? | 1,215 of 1,636 |
+| Association, per lineage (supplementary) | Changes anywhere along the lineage? | Testable for only 884 of 1,644 genes on lineage 1 (730 significant) |
+
+- The **association test** returned no p-value for most genes (combined test: 1,443 of 2,000 missing; per lineage: 929 and 959). This is most likely numerical: the test compares many points along each curve at once, and with 8 knots and the batch term these comparisons can be too redundant to compute. This explanation was not confirmed in the code. Because most genes could not be tested, it is reported as supplementary only.
+- **Public tables** (`results/tables/05_tradeseq_*.csv`) list the top 100 genes per test, ranked by FDR and Wald statistic. Script 05g writes the complete tables to the working-data folder, and they can be regenerated from the public data with the scripts here.
+- With 12,570 cells these tests are very sensitive; a significant result does not mean a large change. Genes are ranked by Wald statistic and fold change, not by p-value alone.
+
+**Gene panels:**
+- **Data-driven:** the top 50 start-vs-end genes on lineage 1 (heatmap), and the top 6 higher at the start and at the end (curves).
+- **Pre-specified:** the published marker panel used in section 14 (Bandyopadhyay et al. 2024, Fig 2B / S3B), fixed before these results. Seven of its genes (PDGFRA, LEPR, RUNX2, NCAM1, SP7, GSN, DCN) were not among the 2,000 fitted genes. They were fitted separately with identical settings (05h); all seven converged. They are used for the marker figure only and are not part of the tests or FDR above.
+
+**What the curves show (descriptive):**
+- Along lineage 1, genes (from both panels, including the separately fitted markers) fall into three broad phases: high near the root and falling (e.g. SFRP1, IGF1, RORA, MDK, IGFBP4, COL3A1); peaking around clusters 1 and 4 (e.g. CXCL12, LEPR, PPARG, LPL, VCAN, APOE); and rising from clusters 0 and 3 onward (IBSP, RUNX2, NCAM1, then SP7, BGLAP, SPARC, COL1A1, COL1A2, COL5A1, FKBP10, FKBP11).
+- The published markers follow the expected order: CAR and Adipo-MSC genes first, then osteogenic transcription factors and early bone matrix genes, then mature osteoblast genes.
+- APOD, GSN and DCN peak together at cluster 4's position. This is consistent with the author's interpretation that these genes mark a shared state there (section 14); it does not establish it.
+- Cluster 6 (the root) has lower CXCL12, LEPR, PPARG and LPL than cluster 1. This fits cluster 6 being less adipo-committed, but is one observation, not a test.
+- On lineage 2 (to cluster 9), osteogenic genes (RUNX2, IBSP, BGLAP, SP7) rise and then fall, consistent with cluster 9 being a less mature pre-osteoblast state.
+
+**Cautions for reading the curves:**
+- Clusters 1, 4 and 0 sit close together in pseudotime (medians 6.3, 7.2, 8.5), so changes between them appear as sharp peaks; these should not be read as sudden biological switches.
+- The ends of each curve rest on few cells and are the least reliable (e.g. the steep collagen rise past pseudotime 15).
+- Curve heights cannot be compared between genes; with the batch term, it was not checked which batch level the fitted values refer to. The shapes are what to read.
+
+---
+
 ## Pending
 
 - Marker genes for each method's clusters at resolution 1.0, including the THY1-high vs ADIPOQ / LPL-high Adipo-CAR split.
-- Osteolineage trajectory (pre-osteoblast → osteoblast).
+- Trajectory robustness: repeat Slingshot on the RPCA embedding; refit the genes that did not converge with fewer knots.
+- Score cluster 2 (THY1+ MSC-like) with CytoTRACE2, to report where it falls.
